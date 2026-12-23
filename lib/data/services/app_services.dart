@@ -32,6 +32,7 @@ class AppServices {
   }
 
   static Future<void> initialize() async {
+    FirebaseConfig.requireConfiguration();
     await Firebase.initializeApp(options: FirebaseConfig.options);
     final db = FirebaseFirestore.instance;
     final identity = FirebaseAuth.instance;

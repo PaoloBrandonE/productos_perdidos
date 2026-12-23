@@ -16,3 +16,6 @@ key.properties
 .kotlin/
 
 /build/
+
+# Firebase native configuration is provided locally.
+/app/google-services.json

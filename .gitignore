@@ -58,3 +58,7 @@ work/
 .firebase/
 *-debug.log
 firebase-debug.*.log
+
+# Never commit Firebase administrator credentials.
+**/*firebase-adminsdk*.json
+**/service-account*.json

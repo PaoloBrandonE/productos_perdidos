@@ -19,8 +19,19 @@ La búsqueda textual y los filtros del home se aplican en memoria sobre la consu
 La app también se compila como APK nativa de Android, con las mismas cuentas y datos de Firebase. Paquete com.campusencuentra.app. Incluye cámara, galería y recuperación de fotografías tras cierre de actividad. Ver android/README.md para compilación, instalación y conservación de la firma local. No se agregó iOS.
 
 ```powershell
-flutter build apk --release
+flutter build apk --release --dart-define-from-file=config/dev.local.json
 ```
+
+## Configuración local de Firebase
+
+Después de autenticar Firebase CLI con una cuenta autorizada:
+
+```powershell
+npx firebase-tools login
+./scripts/configure_firebase.ps1
+```
+
+El script guarda config/dev.local.json y android/app/google-services.json, excluidos de Git. No reemplazar estos archivos existentes con plantillas vacías. Para configuración manual, usar las plantillas y completar los valores obtenidos del proyecto Firebase. Ver SECURITY.md para restricciones y alertas de claves cliente.
 
 ## Ejecutar en web
 
@@ -28,11 +39,11 @@ Requiere Flutter con Dart compatible con pubspec.yaml. Desde la raíz:
 
 ```powershell
 flutter pub get
-Copy-Item config/dev.example.json config/dev.local.json
-flutter run -d chrome --dart-define-from-file=config/dev.local.json
+# Configurar primero los archivos locales con scripts/configure_firebase.ps1
+flutter run -d chrome --web-port 8099 --dart-define-from-file=config/dev.local.json
 ```
 
-Los identificadores públicos ya están en lib/config/firebase_config.dart. dev.local.json permite sobreescribirlos y está excluido de Git. La API key web de Firebase identifica la aplicación; no es una credencial administrativa. Los permisos se aplican en firestore.rules, nunca mediante secretos incrustados en Flutter.
+Los valores de las API keys no tienen valor predeterminado en Dart ni están en las plantillas versionadas. Completar config/dev.local.json y el archivo local android/app/google-services.json desde la consola Firebase; ambos están excluidos de Git. Si ya existen, no reemplazarlos con los ejemplos vacíos. La API key web de Firebase identifica la aplicación; no es una credencial administrativa. Los permisos se aplican en firestore.rules, nunca mediante secretos incrustados en Flutter.
 
 Si hay problemas de conexión o índices aún en construcción, la aplicación muestra el error y ofrece reintento; no sustituye los datos reales por ejemplos. Sin sesión se puede explorar y consultar publicaciones públicas; crear, editar, perfil e historial requieren autenticación.
 
@@ -88,7 +99,7 @@ Cada módulo agrega pantallas en su propio routes.dart. Un módulo nuevo se regi
 dart format lib test
 flutter analyze
 flutter test --concurrency=1
-flutter build web --release
+flutter build web --release --dart-define-from-file=config/dev.local.json
 ```
 
 Para las reglas, Node.js compatible con Firebase CLI y Java 25 o posterior (requisito de la versión usada):
@@ -107,7 +118,7 @@ Desplegar con una cuenta con permisos sobre el proyecto:
 ```powershell
 npx firebase-tools login
 npx firebase-tools deploy --only firestore --project objetos-perdidos-a8668
-flutter build web --release
+flutter build web --release --dart-define-from-file=config/dev.local.json
 npx firebase-tools deploy --only hosting --project objetos-perdidos-a8668
 ```
 

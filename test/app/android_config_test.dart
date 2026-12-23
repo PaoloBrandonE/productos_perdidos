@@ -17,7 +17,16 @@ void main() {
       expect(native.appId, '1:423841914292:android:4c82dbcc2151d33a83a6e1');
       expect(web.appId, '1:423841914292:web:bb55a08852a52d8483a6e1');
       expect(native.projectId, web.projectId);
-      expect(native.apiKey, isNot(web.apiKey));
+      expect(native.apiKey, isEmpty);
+      expect(web.apiKey, isEmpty);
+      expect(
+        FirebaseConfig.configuredFor(
+          isWeb: false,
+          platform: TargetPlatform.android,
+        ),
+        isFalse,
+      );
+      expect(FirebaseConfig.requireConfiguration, throwsStateError);
     },
   );
   test('Unsupported native platforms fail explicitly', () {
