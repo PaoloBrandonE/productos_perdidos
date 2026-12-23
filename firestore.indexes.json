@@ -1,0 +1,16 @@
+{
+  "indexes": [
+    {"collectionGroup":"publications","queryScope":"COLLECTION","fields":[
+      {"fieldPath":"status","order":"ASCENDING"},{"fieldPath":"createdAt","order":"DESCENDING"}]},
+    {"collectionGroup":"publications","queryScope":"COLLECTION","fields":[
+      {"fieldPath":"authorId","order":"ASCENDING"},{"fieldPath":"createdAt","order":"DESCENDING"}]},
+    {"collectionGroup":"announcements","queryScope":"COLLECTION","fields":[
+      {"fieldPath":"published","order":"ASCENDING"},{"fieldPath":"publishedAt","order":"DESCENDING"}]}
+  ],
+  "fieldOverrides": [
+    {"collectionGroup":"publications","fieldPath":"imageBase64","indexes":[]},
+    {"collectionGroup":"publications","fieldPath":"description","indexes":[]},
+    {"collectionGroup":"publications","fieldPath":"contact","indexes":[]},
+    {"collectionGroup":"announcements","fieldPath":"body","indexes":[]}
+  ]
+}

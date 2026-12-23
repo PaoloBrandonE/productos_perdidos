@@ -1,10 +1,22 @@
-# Sistema universitario de objetos perdidos y encontrados
+# Campus Encuentra — MVP Flutter Web + Firebase
 
-Base Flutter Web modular con página principal funcional sobre datos de demostración. Los demás módulos conservan pantallas de prueba y contratos; no se realizan autenticación, consultas, cargas de imágenes ni operaciones remotas. Véase lib/modules/user/home/README.md para la implementación, fotografías ilustrativas y dependencias pendientes.
+Sistema universitario de objetos perdidos y encontrados. El arranque real inicializa Firebase Authentication y Cloud Firestore del proyecto objetos-perdidos-a8668. No utiliza Supabase ni Cloud Storage. Los datos de demostración se conservan únicamente para pruebas de componentes aislados; el arranque normal consulta la base real.
 
-## Puesta en marcha
+## Funcionalidades conectadas
 
-Requiere Flutter estable y el SDK Dart incluido. Desde esta carpeta:
+- Registro por correo/contraseña, inicio/cierre de sesión, recuperación de contraseña y edición de nombre.
+- Publicación de objetos perdidos o encontrados, fotografía opcional, detalle y contacto público.
+- Edición y eliminación por el propietario. Cada creación o edición vuelve a revisión; una publicación aprobada puede marcarse como resuelta.
+- Inicio con las últimas 60 publicaciones aprobadas/resueltas y filtros combinables por texto (título, descripción, lugar), tipo, categoría, estado y fecha.
+- Historial y publicaciones propias: últimas 100, ordenadas por fecha.
+- Administración por rol: aprobar/rechazar, conteos reales por estado, anuncios académicos y revisión de reportes de errores.
+- Estados de carga, error, reintento y ausencia de resultados; navegación responsive.
+
+La búsqueda textual y los filtros del home se aplican en memoria sobre la consulta acotada a las últimas 60 publicaciones. No es un motor de búsqueda global ni incluye paginación avanzada. La moderación muestra las últimas 100 publicaciones y los anuncios administrativos los últimos 50. El contacto se muestra solo cuando el autor acepta que sea público. No hay chat interno ni custodia de objetos.
+
+## Ejecutar
+
+Requiere Flutter con Dart compatible con pubspec.yaml. Desde la raíz:
 
 ```powershell
 flutter pub get
@@ -12,57 +24,91 @@ Copy-Item config/dev.example.json config/dev.local.json
 flutter run -d chrome --dart-define-from-file=config/dev.local.json
 ```
 
-Cada desarrollador mantiene su propio dev.local.json, excluido de Git. El ejemplo usa valores vacíos de forma intencional. Se pueden agregar SUPABASE_URL y SUPABASE_ANON_KEY públicos cuando se integre el SDK. Nunca incluir service_role, contraseñas de base de datos ni otras claves privadas. Los valores dart-define se incorporan al cliente web y son públicos. En esta etapa incluso con configuración presente no se abre ninguna conexión.
+Los identificadores públicos ya están en lib/config/firebase_config.dart. dev.local.json permite sobreescribirlos y está excluido de Git. La API key web de Firebase identifica la aplicación; no es una credencial administrativa. Los permisos se aplican en firestore.rules, nunca mediante secretos incrustados en Flutter.
 
-## Responsabilidades
+Si hay problemas de conexión o índices aún en construcción, la aplicación muestra el error y ofrece reintento; no sustituye los datos reales por ejemplos. Sin sesión se puede explorar y consultar publicaciones públicas; crear, editar, perfil e historial requieren autenticación.
 
-- lib/main.dart: ejecuta la aplicación.
-- lib/app/app.dart: MaterialApp.router y tema.
-- lib/app/app_router.dart: integración estática de ShellRoute y autenticación.
-- lib/layouts: estructura visual de usuario y administración.
-- lib/modules/user: inicio, publicaciones, búsqueda, historial y perfil.
-- lib/modules/admin: dashboard, moderación, estadísticas, anuncios y errores.
-- lib/modules/auth: pantalla inicial, rutas y contrato de autenticación.
-- lib/domain/models y repositories: modelos y contratos compartidos; requieren coordinación.
-- lib/data: límites de almacenamiento y adaptadores futuros. El repositorio Supabase es abstracto; no se instancia.
-- lib/shared: componentes reutilizables, navegación visual, tema y breakpoints.
-- lib/config: lectura de configuración de compilación, sin conexiones.
-- config: configuración compartida de ejemplo y copia local ignorada.
-- test/app y test/modules: pruebas de navegación, layouts y configuración ausente.
+## Base de datos
 
-Cada módulo expone únicamente routes.dart para integración. No se importan pantallas internas de otros módulos. Las pantallas presentan contenido dentro del Scaffold del layout; autenticación tiene su propio Scaffold. pages y routes.dart son suficientes para las pantallas iniciales. Crear widgets, models, repositories o services dentro del módulo cuando exista una responsabilidad concreta; no crear carpetas vacías ni duplicar contratos compartidos.
+| Colección | Campos | Acceso |
+| --- | --- | --- |
+| users/{uid} | displayName, email, role | Propietario y administradores; creación con rol user |
+| publications/{id} | authorId, title, description, kind, status, createdAt, place, category, contact, imageBase64 | approved/resolved públicos; pending/rejected solo propietario o admin |
+| announcements/{id} | title, body, published, publishedAt | Publicados públicos; escritura administrativa |
+| error_reports/{id} | authorId, summary, occurredAt, reviewed | Creación autenticada con códigos permitidos; lectura y revisión administrativa |
 
-## Navegación y responsive
+Firestore crea las colecciones al escribir el primer documento. No se incluyen publicaciones ni anuncios ficticios en la base de producción.
 
-Entrada: /user/home. Pantallas públicas bajo /user; administrativas bajo /admin; autenticación en /auth/login. Se puede abrir cada ruta directamente o navegar por el menú del layout. Los menús muestran destinos de su propia interfaz. No hay controles de rol todavía: las rutas administrativas son pantallas de prueba accesibles.
+El rol admin se asigna desde una herramienta administrativa autenticada o desde la consola Firestore; los usuarios no pueden asignárselo. Para un administrador nuevo: crear primero su cuenta y luego cambiar users/{uid}.role a admin desde la consola. El propietario inicial ya fue preparado durante la instalación; si no tiene contraseña, debe elegirla mediante «Olvidé mi contraseña». No hay contraseñas predeterminadas ni secretos administrativos en el repositorio.
 
-Los ShellRoute reciben las listas agregadas de modules/user/routes.dart y modules/admin/routes.dart. La interfaz pública usa una barra horizontal en pantallas amplias y menú Drawer en móvil, tablet y escritorios compactos. El home muestra 1, 2, 3 o 4 tarjetas según el ancho. Administración conserva AppBar y Drawer en móvil, NavigationRail compacto en tablet y extendido en escritorio.
+## Fotografías en base64
 
-## Extender módulos
+- Una fotografía opcional por publicación.
+- Entrada JPEG, PNG o WebP: hasta 5 MiB y 16 megapíxeles.
+- Reorientación y reducción proporcional a un máximo de 1024 px, sin ampliar imágenes pequeñas.
+- Se descartan metadatos y se convierte a JPEG; máximo 180 KiB antes de base64.
+- firestore.rules limita imageBase64 a 245760 caracteres y valida su tipo/alfabeto.
+- El campo está excluido de los índices en firestore.indexes.json.
 
-Para agregar una pantalla a un módulo existente, crear su StatelessWidget en pages y un GoRoute hijo en el routes.dart de ese módulo (por ejemplo, path: 'new' dentro de publications). Los hijos heredan la ruta y el layout. No se modifican main.dart, app.dart, app_router.dart ni los layouts.
+Es una decisión para el MVP: consultar publicaciones también descarga su fotografía. Para escalar conviene separar miniaturas/archivos y usar un almacenamiento de objetos. No se habilitó Cloud Storage ni se modificó la facturación.
 
-Para registrar un módulo nuevo, crear modules/user/nombre/pages/nombre_page.dart y routes.dart; importar su archivo público y expandir sus rutas en modules/user/routes.dart. Agregar NavigationItem al agregador si debe aparecer en el menú. Administración sigue el mismo patrón. El enrutador central no descubre módulos automáticamente ni necesita cambios. La lógica y los datos se inyectarán posteriormente; los layouts solo reciben contenido.
+## Arquitectura y trabajo en equipo
 
-## Distribución del equipo
+- lib/main.dart: arranque de infraestructura y ejecución.
+- lib/app: MaterialApp.router, integración de rutas y política de acceso pura.
+- lib/layouts: contenedores y navegación visual; no realizan consultas.
+- lib/modules/user/home: composición pública, filtros y adaptación de contenido.
+- lib/modules/user/publications: formularios, detalle y listado; publications.dart expone el historial como interfaz pública.
+- lib/modules/user/history y search: rutas que reutilizan las interfaces funcionales existentes.
+- lib/modules/auth y user/profile: acceso y perfil, usando el adaptador de sesión.
+- lib/modules/admin: módulos administrativos independientes.
+- lib/domain: modelos y contratos compartidos; coordinar cambios entre desarrolladores.
+- lib/data: consultas, serialización Firestore, sesión, reportes y compresión de imágenes.
+- lib/shared: tema y widgets realmente reutilizables.
+- firestore.rules / firestore.indexes.json: validación, autorización e índices versionados.
+- firebase.json / .firebaserc: emuladores, proyecto y hosting.
+- config: ejemplo compartido y copia local excluida.
+- test: pruebas Flutter y pruebas Node de reglas Firebase.
 
-| Responsable | Directorios y alcance futuro |
-| --- | --- |
-| Desarrollador 1 | user/home, user/search: inicio, búsqueda, filtros; estructura pública responsive en coordinación con shared |
-| Desarrollador 2 | user/publications, user/history, user/profile: formularios, historial, perfil; integración de imágenes con data/services |
-| Desarrollador 3 | admin/dashboard, moderation, statistics, announcements, errors |
-| Coordinación | domain, shared, config, auth, agregadores de rutas, pubspec.yaml y contratos de data |
+Desarrollador 1: home/búsqueda/filtros/responsive. Desarrollador 2: publicaciones/formularios/historial/perfil/imágenes. Desarrollador 3: administración. Coordinar cambios en domain, data, auth, shared, agregadores y configuración.
 
-Acordar cambios de modelos, firmas de repositorios, rutas compartidas y autenticación antes de modificar esos archivos. Cada desarrollador puede extender las pantallas y rutas de su módulo de forma independiente.
+Cada módulo agrega pantallas en su propio routes.dart. Un módulo nuevo se registra en modules/user/routes.dart o modules/admin/routes.dart. Las pantallas no importan pantallas internas de otros módulos; se usan rutas o una interfaz pública explícita. No se modifican los layouts para agregar funcionalidades.
 
-## Verificación
+## Pruebas y despliegue
 
 ```powershell
-flutter pub get
-dart format .
+dart format lib test
 flutter analyze
-flutter test
-flutter build web
+flutter test --concurrency=1
+flutter build web --release
 ```
 
-El resultado web se genera en build/web. Se conserva la infraestructura creada por Flutter y su pubspec.lock. Solo se agrega go_router para la navegación requerida. No se añade SDK Supabase hasta implementar los adaptadores.
+Para las reglas, Node.js compatible con Firebase CLI y Java 25 o posterior (requisito de la versión usada):
+
+```powershell
+New-Item -ItemType Directory -Path work/emulators -Force
+$env:FIREBASE_EMULATORS_PATH=(Resolve-Path work/emulators).Path
+npm install --prefix test/firebase
+npx firebase-tools emulators:exec --project demo-objetos-perdidos --only firestore,auth "npm --prefix test/firebase test"
+```
+
+Las pruebas verifican roles, privacidad, esquema, límites de base64, moderación, ediciones y un flujo de Authentication + Firestore en emuladores. No usan datos de producción.
+
+Desplegar con una cuenta con permisos sobre el proyecto:
+
+```powershell
+npx firebase-tools login
+npx firebase-tools deploy --only firestore --project objetos-perdidos-a8668
+flutter build web --release
+npx firebase-tools deploy --only hosting --project objetos-perdidos-a8668
+```
+
+Tras crear índices compuestos, Firestore puede tardar varios minutos en dejarlos listos. Hosting publica build/web y sirve index.html para rutas de Flutter. Se ignoran configuración local, credenciales, dependencias temporales, compilaciones y logs.
+
+Si C: no dispone de espacio, se pueden dirigir los temporales a una carpeta local ignorada en E: antes de ejecutar las verificaciones, sin cambiar variables permanentes del sistema:
+
+```powershell
+New-Item -ItemType Directory -Path work/tmp -Force
+$env:TEMP=(Resolve-Path work/tmp).Path
+$env:TMP=$env:TEMP
+```

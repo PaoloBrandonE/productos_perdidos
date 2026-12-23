@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/publication_image.dart';
 import '../../../../shared/theme/user_theme.dart';
 import '../models/home_listing.dart';
 import 'listing_labels.dart';
@@ -28,14 +29,10 @@ class PublicationCard extends StatelessWidget {
           SizedBox(
             height: 170,
             width: double.infinity,
-            child: Image.asset(
-              listing.imageAsset,
-              fit: BoxFit.cover,
-              semanticLabel: 'Imagen ilustrativa: ${item.title}',
-              errorBuilder: (context, error, stack) => const ColoredBox(
-                color: UserTheme.surface,
-                child: Center(child: Icon(Icons.image_outlined, size: 40)),
-              ),
+            child: PublicationImage(
+              encoded: item.imageBase64,
+              asset: listing.imageAsset,
+              label: 'Imagen del objeto: ${item.title}',
             ),
           ),
           Expanded(

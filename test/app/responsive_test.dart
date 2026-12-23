@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:campus_lost_found/app/app_router.dart';
-import 'package:campus_lost_found/config/supabase_config.dart';
+import 'package:campus_lost_found/config/firebase_config.dart';
 import 'package:campus_lost_found/shared/responsive/breakpoints.dart';
 
 /// Verifies exact breakpoints and public/admin navigation at representative widths.
@@ -11,7 +11,7 @@ void main() {
     expect(Breakpoints.classify(600), ScreenSize.tablet);
     expect(Breakpoints.classify(1023), ScreenSize.tablet);
     expect(Breakpoints.classify(1024), ScreenSize.desktop);
-    expect(const SupabaseConfig().isConfigured, isFalse);
+    expect(FirebaseConfig.options.projectId, 'objetos-perdidos-a8668');
   });
   for (final path in ['/user/home', '/admin/dashboard']) {
     for (final width in [360.0, 599.0, 600.0, 800.0, 1023.0, 1024.0, 1440.0]) {

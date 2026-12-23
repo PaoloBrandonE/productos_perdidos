@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../data/services/app_services.dart';
+import '../services/firestore_home_content_source.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../domain/models/publication.dart';
 import '../../../../shared/theme/user_theme.dart';
@@ -46,7 +48,11 @@ class _HomePageState extends State<HomePage> {
       failed = false;
     });
     try {
-      final source = widget.source ?? DemoHomeContentSource();
+      final source =
+          widget.source ??
+          (AppServices.current == null
+              ? DemoHomeContentSource()
+              : FirestoreHomeContentSource(AppServices.current!));
       final items = await source.loadListings();
       final news = await source.loadAnnouncements();
       if (!mounted) return;
@@ -57,6 +63,7 @@ class _HomePageState extends State<HomePage> {
       });
       if (widget.explore) scrollToResults();
     } catch (_) {
+      AppServices.current?.report('publications-load-failed');
       if (mounted) {
         setState(() {
           loading = false;
@@ -87,30 +94,11 @@ class _HomePageState extends State<HomePage> {
     date = ListingDateFilter.any;
     resetVersion++;
   });
-  void publish(String type) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'El formulario de publicación está pendiente. '
-          'La navegación conserva el tipo de objeto elegido.',
-        ),
-      ),
-    );
-    context.go('/user/publications?intent=create&type=$type');
-  }
+  void publish(String type) =>
+      context.go('/user/publications?intent=create&type=$type');
 
-  void details(HomeListing listing) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'El detalle depende del módulo de publicaciones, '
-          'que todavía está pendiente de implementación.',
-        ),
-      ),
-    );
-    context.go('/user/publications?object=${listing.publication.id}');
-  }
-
+  void details(HomeListing listing) =>
+      context.go('/user/publications?object=${listing.publication.id}');
   @override
   void dispose() {
     search.dispose();
@@ -146,7 +134,7 @@ class _HomePageState extends State<HomePage> {
                   onLost: () => publish('lost'),
                   onFound: () => publish('found'),
                 ),
-                const SizedBox(height: 32),
+                SizedBox(key: searchSectionKey, height: 32),
                 SearchFilters(
                   key: ValueKey(resetVersion),
                   controller: search,
@@ -187,10 +175,16 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                if (widget.source == null)
+                if (widget.source == null && AppServices.current == null)
                   const Text(
                     'Vista de demostración · Objetos y anuncios ficticios',
                     style: TextStyle(fontSize: 12, color: UserTheme.muted),
+                  ),
+                if (AppServices.current != null)
+                  TextButton.icon(
+                    onPressed: loading ? null : load,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Actualizar publicaciones (últimas 60)'),
                   ),
                 const SizedBox(height: 20),
                 if (loading)

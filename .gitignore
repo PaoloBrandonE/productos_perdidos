@@ -52,3 +52,9 @@ config/*.local.json
 work/
 *.tmp
 *.log
+
+# Firebase tooling, emulator output and deployment cache
+**/node_modules/
+.firebase/
+*-debug.log
+firebase-debug.*.log

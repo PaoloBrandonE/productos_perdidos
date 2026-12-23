@@ -1,10 +1,10 @@
 import 'package:go_router/go_router.dart';
-import 'pages/history_page.dart';
+import '../publications/publications.dart';
 
-/// Public integration surface. Add child routes here as the module grows.
+/// History consumes the publications module's public interface.
 final List<RouteBase> historyRoutes = [
   GoRoute(
     path: '/user/history',
-    builder: (context, state) => const HistoryPage(),
+    builder: (context, state) => const PublicationHistory(),
   ),
 ];

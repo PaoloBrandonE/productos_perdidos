@@ -1,10 +1,9 @@
 import 'package:go_router/go_router.dart';
-import 'pages/search_page.dart';
 
-/// Public integration surface. Add child routes here as the module grows.
+/// Search uses the functional public home filters rather than a duplicate screen.
 final List<RouteBase> searchRoutes = [
   GoRoute(
     path: '/user/search',
-    builder: (context, state) => const SearchPage(),
+    redirect: (context, state) => '/user/home?explore=true',
   ),
 ];

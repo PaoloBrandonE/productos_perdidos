@@ -1,4 +1,4 @@
-/// Coordinated shared publication contract; no persistence serialization yet.
+/// Coordinated shared publication contract for user and administrative modules.
 enum PublicationKind { lost, found }
 
 enum PublicationStatus { pending, approved, rejected, resolved }
@@ -13,6 +13,10 @@ class Publication {
     required this.status,
     required this.createdAt,
     this.imagePaths = const [],
+    this.place = '',
+    this.category = 'Otros',
+    this.contact = '',
+    this.imageBase64 = '',
   });
   final String id;
   final String authorId;
@@ -22,4 +26,8 @@ class Publication {
   final PublicationStatus status;
   final DateTime createdAt;
   final List<String> imagePaths;
+  final String place;
+  final String category;
+  final String contact;
+  final String imageBase64;
 }

@@ -7,7 +7,7 @@ void main() {
   const screens = {
     '/user/home': 'Publicaciones recientes',
     '/user/publications': 'Publicaciones',
-    '/user/search': 'Buscador',
+    '/user/search': 'Publicaciones recientes',
     '/user/history': 'Historial',
     '/user/profile': 'Perfil',
     '/admin/dashboard': 'Dashboard',

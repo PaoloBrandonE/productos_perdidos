@@ -81,9 +81,9 @@ void main() {
       await tester.tap(find.text(item.$1));
       await tester.pumpAndSettle();
       final uri = router.routeInformationProvider.value.uri;
-      expect(uri.path, '/user/publications');
+      expect(uri.path, '/user/publications/new');
       expect(uri.queryParameters['type'], item.$2);
-      expect(uri.queryParameters['intent'], 'create');
+
       await tester.pumpWidget(const SizedBox.shrink());
       router.dispose();
     });
@@ -98,8 +98,8 @@ void main() {
     await tester.tap(find.text('Ver detalles').first);
     await tester.pumpAndSettle();
     expect(
-      router.routeInformationProvider.value.uri.queryParameters['object'],
-      'demo-backpack',
+      router.routeInformationProvider.value.uri.path,
+      '/user/publications/demo-backpack',
     );
     await tester.pumpWidget(const SizedBox.shrink());
     router.dispose();

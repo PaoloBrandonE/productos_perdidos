@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    function own(id) { return signedIn() && request.auth.uid == id; }
+    function validProfile(data) {
+      return data.keys().hasAll(['displayName','email','role']) &&
+        data.keys().hasOnly(['displayName','email','role']) &&
+        data.displayName is string && data.displayName.size() >= 2 &&
+        data.displayName.size() <= 80 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.role in ['user','admin'];
+    }
+    match /users/{id} {
+      allow read: if own(id) || admin();
+      allow create: if own(id) && validProfile(request.resource.data) &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.role == 'user';
+      allow update: if validProfile(request.resource.data) &&
+        ((own(id) && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName'])) ||
+         (admin() && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['role'])));
+      allow delete: if false;
+    }
+    function validPublication(data) {
+      return data.keys().hasAll(['authorId','title','description','kind','status',
+          'createdAt','place','category','contact','imageBase64']) &&
+        data.keys().hasOnly(['authorId','title','description','kind','status',
+          'createdAt','place','category','contact','imageBase64']) &&
+        data.authorId is string && data.authorId.size() <= 128 &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
+        data.description is string && data.description.size() > 0 &&
+        data.description.size() <= 2000 &&
+        data.kind in ['lost','found'] &&
+        data.status in ['pending','approved','rejected','resolved'] &&
+        data.createdAt is timestamp &&
+        data.place is string && data.place.size() > 0 && data.place.size() <= 120 &&
+        data.category in ['Tecnología','Accesorios','Documentos','Ropa','Otros'] &&
+        data.contact is string && data.contact.size() > 0 && data.contact.size() <= 160 &&
+        data.imageBase64 is string && data.imageBase64.size() <= 245760 &&
+        data.imageBase64.matches('^[A-Za-z0-9+/]*={0,2}$');
+    }
+    match /publications/{id} {
+      allow read: if resource.data.status in ['approved','resolved'] ||
+        own(resource.data.authorId) || admin();
+      allow create: if signedIn() && validPublication(request.resource.data) &&
+        request.resource.data.authorId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt <= request.time + duration.value(5,'m') &&
+        request.resource.data.createdAt >= request.time - duration.value(1,'d');
+      allow update: if validPublication(request.resource.data) &&
+        request.resource.data.authorId == resource.data.authorId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        (admin() ||
+          (own(resource.data.authorId) &&
+            (request.resource.data.status == 'pending' ||
+              (resource.data.status == 'approved' &&
+               request.resource.data.status == 'resolved' &&
+               request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])))));
+      allow delete: if own(resource.data.authorId) || admin();
+    }
+    function validAnnouncement(data) {
+      return data.keys().hasAll(['title','body','published','publishedAt']) &&
+        data.keys().hasOnly(['title','body','published','publishedAt']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 120 &&
+        data.body is string && data.body.size() > 0 && data.body.size() <= 3000 &&
+        data.published is bool && data.publishedAt is timestamp;
+    }
+    match /announcements/{id} {
+      allow read: if resource.data.published == true || admin();
+      allow create, update: if admin() && validAnnouncement(request.resource.data);
+      allow delete: if admin();
+    }
+    match /error_reports/{id} {
+      allow read: if admin();
+      allow create: if signedIn() &&
+        request.resource.data.keys().hasOnly(['authorId','summary','occurredAt','reviewed']) &&
+        request.resource.data.keys().hasAll(['authorId','summary','occurredAt','reviewed']) &&
+        request.resource.data.authorId == request.auth.uid &&
+        request.resource.data.summary in ['publications-load-failed','publication-save-failed'] &&
+        request.resource.data.occurredAt == request.time &&
+        request.resource.data.reviewed == false;
+      allow update: if admin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reviewed']) &&
+        request.resource.data.reviewed is bool;
+      allow delete: if admin();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
