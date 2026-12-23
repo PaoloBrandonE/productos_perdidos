@@ -48,3 +48,11 @@ flutter build apk --release
 Firebase Emulator Suite en el emulador Android debe usar FIREBASE_EMULATOR_HOST=10.0.2.2, no localhost. El APK normal usa Firebase real.
 
 Kotlin 2.4.21 se usa para la compatibilidad con Firebase Android. La compilación incremental se deshabilita para evitar conflictos entre el caché Pub en C: y el proyecto en E:.
+
+## Descargar la APK
+
+La entrega instalable está en GitHub Releases:
+
+https://github.com/PaoloBrandonE/productos_perdidos/releases/download/android-v1.0.0/CampusEncuentra-Android.apk
+
+Firebase Hosting Spark no admite archivos APK; no se cambió la facturación. Para instalar, descargar el archivo en el teléfono y abrirlo. Esta entrega se comprobó en un emulador Android; no se publicó en Google Play.
