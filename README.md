@@ -1,4 +1,4 @@
-# Campus Encuentra — MVP Flutter Web + Firebase
+# Campus Encuentra — MVP Flutter Android y Web + Firebase
 
 Sistema universitario de objetos perdidos y encontrados. El arranque real inicializa Firebase Authentication y Cloud Firestore del proyecto objetos-perdidos-a8668. No utiliza Supabase ni Cloud Storage. Los datos de demostración se conservan únicamente para pruebas de componentes aislados; el arranque normal consulta la base real.
 
@@ -14,7 +14,15 @@ Sistema universitario de objetos perdidos y encontrados. El arranque real inicia
 
 La búsqueda textual y los filtros del home se aplican en memoria sobre la consulta acotada a las últimas 60 publicaciones. No es un motor de búsqueda global ni incluye paginación avanzada. La moderación muestra las últimas 100 publicaciones y los anuncios administrativos los últimos 50. El contacto se muestra solo cuando el autor acepta que sea público. No hay chat interno ni custodia de objetos.
 
-## Ejecutar
+## Android
+
+La app también se compila como APK nativa de Android, con las mismas cuentas y datos de Firebase. Paquete com.campusencuentra.app. Incluye cámara, galería y recuperación de fotografías tras cierre de actividad. Ver android/README.md para compilación, instalación y conservación de la firma local. No se agregó iOS.
+
+```powershell
+flutter build apk --release
+```
+
+## Ejecutar en web
 
 Requiere Flutter con Dart compatible con pubspec.yaml. Desde la raíz:
 

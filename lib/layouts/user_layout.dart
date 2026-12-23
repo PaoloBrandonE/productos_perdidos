@@ -163,7 +163,7 @@ class UserLayout extends StatelessWidget {
                       ),
                     ),
                   ),
-            body: child,
+            body: SafeArea(top: false, child: child),
           );
         },
       ),

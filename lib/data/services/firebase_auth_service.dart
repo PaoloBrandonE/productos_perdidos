@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'publication_photo_service.dart';
 import '../../domain/models/user_profile.dart';
 import '../../modules/auth/services/auth_service.dart';
 
@@ -127,7 +128,10 @@ class FirebaseAuthService extends ChangeNotifier implements AuthService {
       client.sendPasswordResetEmail(email: email.trim());
 
   @override
-  Future<void> signOut() => client.signOut();
+  Future<void> signOut() {
+    PublicationPhotoService.instance.clearRecovery();
+    return client.signOut();
+  }
 
   @override
   void dispose() {

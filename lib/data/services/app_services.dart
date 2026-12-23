@@ -5,6 +5,7 @@ import '../../config/firebase_config.dart';
 import '../repositories/firestore_publication_repository.dart';
 import '../repositories/firestore_admin_repository.dart';
 import 'firebase_auth_service.dart';
+import 'publication_photo_service.dart';
 
 /// Composition root: initialize once; feature code consumes shared adapters.
 class AppServices {
@@ -42,6 +43,7 @@ class AppServices {
 
     final auth = FirebaseAuthService(identity, db);
     await auth.start();
+    await PublicationPhotoService.instance.recoverPending();
     current = AppServices(db, auth, FirestorePublicationRepository(db));
   }
 }

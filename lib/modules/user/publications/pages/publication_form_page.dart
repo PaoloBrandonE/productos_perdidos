@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../data/services/app_services.dart';
-import '../../../../data/services/base64_image_service.dart';
+import '../../../../data/services/publication_photo_service.dart';
 import '../../../../domain/models/publication.dart';
 import '../../../../shared/widgets/operation_error.dart';
 
@@ -67,13 +68,33 @@ class _PublicationFormPageState extends State<PublicationFormPage> {
       error = null;
     });
     try {
-      final file = await ImagePicker().pickImage(source: ImageSource.gallery);
-      if (file == null) return;
-      if (await file.length() > Base64ImageService.maxInputBytes) {
-        throw const FormatException('Elige una imagen de hasta 5 MB.');
+      var source = ImageSource.gallery;
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        final selected = await showModalBottomSheet<ImageSource>(
+          context: context,
+          builder: (context) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.camera_alt_outlined),
+                  title: const Text('Tomar fotografía'),
+                  onTap: () => Navigator.pop(context, ImageSource.camera),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.photo_library_outlined),
+                  title: const Text('Elegir de la galería'),
+                  onTap: () => Navigator.pop(context, ImageSource.gallery),
+                ),
+              ],
+            ),
+          ),
+        );
+        if (selected == null || !mounted) return;
+        source = selected;
       }
-      final encoded = Base64ImageService.encode(await file.readAsBytes());
-      if (mounted) setState(() => image = encoded);
+      final encoded = await PublicationPhotoService.instance.pick(source);
+      if (mounted && encoded != null) setState(() => image = encoded);
     } catch (e) {
       if (mounted) setState(() => error = operationError(e));
     } finally {
@@ -230,6 +251,21 @@ class _PublicationFormPageState extends State<PublicationFormPage> {
                       'Acepto mostrar este contacto a los visitantes.',
                     ),
                   ),
+                  if (PublicationPhotoService.instance.recovered != null)
+                    OutlinedButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () => setState(() {
+                              image = PublicationPhotoService.instance
+                                  .takeRecovered()!;
+                            }),
+                      icon: const Icon(Icons.restore),
+                      label: const Text('Usar fotografía recuperada'),
+                    ),
+                  if (PublicationPhotoService.instance.recoveryFailed)
+                    const Text(
+                      'No pudimos recuperar la fotografía anterior. Puedes elegirla otra vez.',
+                    ),
                   if (image.isNotEmpty) ...[
                     Image.memory(
                       base64Decode(image),

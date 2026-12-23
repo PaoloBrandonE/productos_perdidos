@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "423841914292",
+    "project_id": "objetos-perdidos-a8668",
+    "storage_bucket": "objetos-perdidos-a8668.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:423841914292:android:4c82dbcc2151d33a83a6e1",
+        "android_client_info": {
+          "package_name": "com.campusencuentra.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBmXOdRUPI2rtRgslxdvsL5TUyNvETl8Os"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
